@@ -1,21 +1,20 @@
 [gd_scene format=3 uid="uid://ba688bovynpru"]
 
-[ext_resource type="Texture2D" uid="uid://ceqen3rbmqivo" path="res://graphics/icon.svg" id="1_4flbx"]
 [ext_resource type="Script" uid="uid://cn0mql3qve8t1" path="res://scripts/player/player.gd" id="1_onrkg"]
+[ext_resource type="Texture2D" uid="uid://db6irgx43qg8l" path="res://graphics/gray.png" id="2_fjrip"]
 [ext_resource type="Script" uid="uid://dno36pdie1nl3" path="res://scripts/player/states/idle.gd" id="4_tuyoq"]
 [ext_resource type="Script" uid="uid://bueo7yhjxogue" path="res://scripts/player/states/running.gd" id="5_fjrip"]
-[ext_resource type="Script" uid="uid://bcicvssh4hhmf" path="res://scripts/player/states/dashing.gd" id="6_fjrip"]
+[ext_resource type="Script" uid="uid://bnawb8etg1764" path="res://scripts/player/states/sliding.gd" id="6_smehm"]
 [ext_resource type="Script" uid="uid://c8882etqgdt6y" path="res://scripts/player/states/airborne.gd" id="6_tuyoq"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g2els"]
 size = Vector2(128, 128)
 
-[node name="Player" type="CharacterBody2D" unique_id=740921953 node_paths=PackedStringArray("initial_state")]
+[node name="Player" type="CharacterBody2D" unique_id=740921953]
 script = ExtResource("1_onrkg")
-initial_state = NodePath("StateMachine/Idle")
 
 [node name="PlayerImage" type="Sprite2D" parent="." unique_id=947401753]
-texture = ExtResource("1_4flbx")
+texture = ExtResource("2_fjrip")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1095141258]
 shape = SubResource("RectangleShape2D_g2els")
@@ -31,13 +30,14 @@ script = ExtResource("5_fjrip")
 [node name="Airborne" type="Node" parent="StateMachine" unique_id=1549172792]
 script = ExtResource("6_tuyoq")
 
-[node name="Sliding" type="Node" parent="StateMachine" unique_id=410429081]
-
-[node name="Dashing" type="Node" parent="StateMachine" unique_id=1618214959]
-script = ExtResource("6_fjrip")
-
-[node name="DashTimer" type="Timer" parent="StateMachine/Dashing" unique_id=130148016]
+[node name="CanAttachTimer" type="Timer" parent="StateMachine/Airborne" unique_id=326359459]
 wait_time = 0.5
 one_shot = true
 
-[connection signal="timeout" from="StateMachine/Dashing/DashTimer" to="StateMachine/Dashing" method="_on_dash_timer_timeout"]
+[node name="Sliding" type="Node" parent="StateMachine" unique_id=410429081]
+script = ExtResource("6_smehm")
+
+[node name="MaxSlideTimer" type="Timer" parent="StateMachine/Sliding" unique_id=453423785]
+one_shot = true
+
+[connection signal="timeout" from="StateMachine/Sliding/MaxSlideTimer" to="StateMachine/Sliding" method="_on_max_slide_timer_timeout"]

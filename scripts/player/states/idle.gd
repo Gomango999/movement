@@ -1,6 +1,6 @@
 extends StateGrounded 
 
-func enter(previous_state: StateBase, data: Dictionary = {}) -> void:
+func enter(previous_state: StateBase, data: Dictionary) -> void:
 	super.enter(previous_state, data)
 
 func physics_process(delta: float) -> void:

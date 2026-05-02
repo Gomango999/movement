@@ -2,16 +2,23 @@ extends StateBase
 class_name StateGrounded
 
 @onready var player = get_owner()
+@onready var jump_speed = get_parent().get_node("Airborne").jump_speed
 
-func enter(_previous_state: StateBase, _data: Dictionary = {}) -> void:
+@export var max_ground_speed := 2500 # In pixels per second
+# Drag describes the percentage we deaccelerate to max speed per frame, when above the max speed.
+@export var ground_drag := 0.15
+
+func enter(_previous_state: StateBase, _data: Dictionary) -> void:
 	player.num_dashes = player.max_num_dashes
+
+	player.get_node("PlayerImage").texture = load("res://graphics/icon.svg")
 
 func physics_process(_delta: float) -> void:
 	var x_direction = Input.get_axis("left", "right")	
-	var desired_x_velocity = x_direction * player.max_ground_speed 
+	var desired_x_velocity = x_direction * max_ground_speed 
 
-	var is_top_speed = abs(player.velocity.x) >= player.max_ground_speed
-	var acceleration_rate = player.ground_drag if is_top_speed else player.acceleration
+	var is_top_speed = abs(player.velocity.x) >= max_ground_speed
+	var acceleration_rate = ground_drag if is_top_speed else player.acceleration
 	var acceleration = lerp(player.velocity.x, desired_x_velocity, acceleration_rate) - player.velocity.x
 
 	# Give stronger boost if travelling in the opposite direction
@@ -26,9 +33,7 @@ func physics_process(_delta: float) -> void:
 
 	# State transitions
 	if Input.is_action_just_pressed("jump") and player.is_on_floor():
-		player.velocity.y = -player.jump_speed
-		player.is_jump_boosting = true
-		transitioned.emit("airborne", {})
+		transitioned.emit("airborne", {"just_jumped_from_floor": true})
 	elif not player.is_on_floor():
 		transitioned.emit("airborne", {})
 	else: 

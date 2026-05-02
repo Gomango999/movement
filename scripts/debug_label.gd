@@ -7,5 +7,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	text = "| Speed: %d\n" % [player.velocity.x]
+	text = "| X Speed: %d\n" % [player.velocity.x]
+	text += "| Y Speed: %d\n" % [player.velocity.y]
 	text += "| State: %s\n" % [player.current_state.name]
+	var can_attach = not player.get_node("StateMachine/Airborne/CanAttachTimer").is_stopped()
+	if can_attach: 
+		text += "| Can Attach" 

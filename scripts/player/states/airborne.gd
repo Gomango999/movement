@@ -6,7 +6,7 @@ extends StateBase
 
 # Drag describes the percentage we deaccelerate to max speed per frame, when above the max speed.
 @export var max_air_speed := 2500 
-@export var air_drag := 0.01
+@export var air_drag := 0.0
 
 @export var jump_speed := 1500
 @export var wall_kick_x_speed := 2000

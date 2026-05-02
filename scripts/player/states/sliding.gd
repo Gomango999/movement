@@ -39,6 +39,9 @@ func physics_process(_delta: float) -> void:
 
 	player.move_and_slide()
 
+	var top_speed_percent = player.velocity.length() / slide_speed
+	player.get_node("Camera2D").apply_shake(8 * top_speed_percent)
+
 	var surface_disappeared = not player.test_move(player.global_transform, -surface_normal)
 	var is_on_wall = surface_normal.y == 0 # player.is_on_wall doesn't work here for some reason
 	var is_on_ceiling = surface_normal == Vector2.DOWN # player.is_on_ceiling doesn't work here for some reason
@@ -71,4 +74,3 @@ func physics_process(_delta: float) -> void:
 
 func _on_max_slide_timer_timeout() -> void:
 	player.get_node("PlayerImage").texture = load("res://graphics/brown.png")
-	

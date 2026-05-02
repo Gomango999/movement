@@ -4,7 +4,7 @@ class_name StateGrounded
 @onready var player = get_owner()
 @onready var jump_speed = get_parent().get_node("Airborne").jump_speed
 
-@export var max_ground_speed := 2500 # In pixels per second
+@export var max_ground_speed := 2000 # In pixels per second
 # Drag describes the percentage we deaccelerate to max speed per frame, when above the max speed.
 @export var ground_drag := 0.15
 

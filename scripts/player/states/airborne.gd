@@ -2,21 +2,19 @@ extends StateBase
 
 @onready var player = get_owner()
 
-# Drag describes the percentage we deaccelerate to max speed per frame, when above the max speed.
-@export var air_drag := 0.5
-@export var max_air_speed := 3000 
-
 @export var gravity := 120
+
+# Drag describes the percentage we deaccelerate to max speed per frame, when above the max speed.
+@export var max_air_speed := 2500 
+@export var air_drag := 0.01
+
 @export var jump_speed := 1500
-@export var wall_kick_speed := 1200
-
-@export var dash_speed := 3200
-
-@export var can_attach_duration := 0.5
-
+@export var wall_kick_x_speed := 2000
 var is_jump_boosting := false
 @export var jump_boost := 0.5 # Multiplier on the gravity when holding "jump". Lower means a higher jump.
 
+@export var dash_speed := 3200
+@export var can_attach_duration := 0.5
 var last_dash_direction = Vector2.ZERO
 
 func enter(_previous_state: StateBase, data: Dictionary) -> void:
@@ -29,8 +27,11 @@ func enter(_previous_state: StateBase, data: Dictionary) -> void:
 	elif data.has("just_jumped_from_wall"):
 		assert(data.has("wall_normal"), "Airborne state requires 'wall_normal' in data when 'just_jumped_from_wall' is true")
 		is_jump_boosting = true
-		player.velocity.y = -jump_speed
-		player.velocity.x = wall_kick_speed * sign(data["wall_normal"].x)
+		player.velocity.x = wall_kick_x_speed * sign(data["wall_normal"].x)
+
+	if data.has("boost"):
+		print("Applying boost: ", data["boost"])
+		player.velocity += data["boost"]
 
 func physics_process(_delta: float) -> void:
 	var x_direction = Input.get_axis("left", "right")	

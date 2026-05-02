@@ -2,9 +2,10 @@ extends StateBase
 
 @onready var player = get_owner()
 
-@export var slide_speed := 3200 
+@export var slide_speed := 2600 
 @export var max_slide_duration := 0.3 # time we maintain max speed of the slide, before deaccelerating 
 @export var slide_drag := 0.1 # deacceleration once max_slide runs out.
+@export var slide_boost := 0.3 # percentage of slide speed to add as a boost when jumping out of a slide. 
 
 @export var detach_threshold := 200 # automatically detach if we are below this speed.
 
@@ -16,7 +17,8 @@ func enter(_previous_state: StateBase, data: Dictionary) -> void:
 	assert(data.has("last_dash_direction"), "Sliding state requires 'last_dash_direction' in data")
 
 	# Get the direction to slide in
-	slide_vector = data["last_dash_direction"].slide(data["normal"].normalized()).normalized()
+	surface_normal = data["normal"].normalized() 
+	slide_vector = data["last_dash_direction"].slide(surface_normal).normalized()
 
 	$MaxSlideTimer.wait_time = max_slide_duration
 	$MaxSlideTimer.start()
@@ -37,14 +39,24 @@ func physics_process(_delta: float) -> void:
 
 	player.move_and_slide()
 
+	var surface_disappeared = not player.test_move(player.global_transform, -surface_normal)
+	var is_on_wall = surface_normal.y == 0 # player.is_on_wall doesn't work here for some reason
+	var is_on_ceiling = surface_normal == Vector2.DOWN # player.is_on_ceiling doesn't work here for some reason
+
 	if Input.is_action_just_pressed("jump"):
+		var data = {"boost": slide_vector * slide_speed * slide_boost}
 		if player.is_on_floor():
-			transitioned.emit("airborne", {"just_jumped_from_floor": true})
-		elif player.is_on_wall():
-			transitioned.emit("airborne", {"just_jumped_from_wall": true, "wall_normal":player.get_wall_normal()})
-		elif player.is_on_ceiling():
-			transitioned.emit("airborne", {})
-	if player.velocity == Vector2.ZERO: # Hit a wall
+			data["just_jumped_from_floor"] = true
+		elif is_on_wall:
+			data["just_jumped_from_wall"] = true
+			data["wall_normal"] = surface_normal
+		transitioned.emit("airborne", data)
+	elif is_on_ceiling and $MaxSlideTimer.is_stopped(): 
+		# Drop off early when max slide duration runs out.
+		transitioned.emit("airborne", {}) 
+	elif surface_disappeared:
+		transitioned.emit("airborne", {})
+	elif player.velocity == Vector2.ZERO: # Hit a wall
 		if player.is_on_floor():
 			transitioned.emit("idle", {})
 		else: 
@@ -59,3 +71,4 @@ func physics_process(_delta: float) -> void:
 
 func _on_max_slide_timer_timeout() -> void:
 	player.get_node("PlayerImage").texture = load("res://graphics/brown.png")
+	

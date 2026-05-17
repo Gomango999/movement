@@ -11,21 +11,27 @@ extends StateBase
 
 var surface_normal: Vector2 # vector of the surface we are sliding on.
 var slide_vector: Vector2 # normalised vector representing the direction of the slide. 
+var boost_multiplier: float 
 
 func enter(_previous_state: StateBase, data: Dictionary) -> void:
 	assert(data.has("normal"), "Sliding state requires 'normal' in data")
-	assert(data.has("last_dash_direction"), "Sliding state requires 'last_dash_direction' in data")
+	assert(data.has("dash_direction"), "Sliding state requires 'dash_direction' in data")
+	assert(data.has("boost_multiplier"), "Sliding state requires 'boost_multiplier' in data")
 
 	# Get the direction to slide in
 	surface_normal = data["normal"].normalized() 
-	slide_vector = data["last_dash_direction"].slide(surface_normal).normalized()
+	slide_vector = data["dash_direction"].slide(surface_normal).normalized()
+	boost_multiplier = data["boost_multiplier"]
 
 	$MaxSlideTimer.wait_time = max_slide_duration
 	$MaxSlideTimer.start()
 
 	get_parent().get_node("Airborne/CanAttachTimer").stop() 
 
-	player.get_node("PlayerImage").texture = load("res://graphics/purple.png")
+	if boost_multiplier == 1.0:
+		player.get_node("PlayerImage").texture = load("res://graphics/purple.png")
+	else:
+		player.get_node("PlayerImage").texture = load("res://graphics/red.png")
 
 func exit() -> void:
 	$MaxSlideTimer.stop()
@@ -33,7 +39,7 @@ func exit() -> void:
 func physics_process(_delta: float) -> void:
 
 	if not $MaxSlideTimer.is_stopped():
-		player.velocity = slide_vector * slide_speed
+		player.velocity = slide_vector * slide_speed * boost_multiplier
 	else:
 		player.velocity = player.velocity.lerp(Vector2.ZERO, slide_drag)
 

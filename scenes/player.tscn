@@ -27,6 +27,8 @@ script = ExtResource("4_tuyoq")
 [node name="Running" type="Node" parent="StateMachine" unique_id=423626751]
 script = ExtResource("5_fjrip")
 
+[node name="CanAttachTimer" type="Timer" parent="StateMachine/Running" unique_id=1564724969]
+
 [node name="Airborne" type="Node" parent="StateMachine" unique_id=1549172792]
 script = ExtResource("6_tuyoq")
 

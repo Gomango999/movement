@@ -14,7 +14,9 @@ var is_jump_boosting := false
 @export var jump_boost := 0.5 # Multiplier on the gravity when holding "jump". Lower means a higher jump.
 
 @export var dash_speed := 3200
-@export var can_attach_duration := 0.5
+@export var can_attach_duration := 0.12
+@export var max_boost_window := 0.04
+@export var perfect_boost_multiplier := 1.2
 var last_dash_direction = Vector2.ZERO
 
 func enter(_previous_state: StateBase, data: Dictionary) -> void:
@@ -32,6 +34,25 @@ func enter(_previous_state: StateBase, data: Dictionary) -> void:
 	if data.has("boost"):
 		print("Applying boost: ", data["boost"])
 		player.velocity += data["boost"]
+
+func start_slide(dash_direction: Vector2, boosted: bool) -> void:
+	var boost_multiplier = perfect_boost_multiplier if boosted else 1.0
+	var normal = Vector2.ZERO
+	if player.is_on_floor():
+		normal = Vector2.UP 
+	elif player.is_on_wall():
+		normal = player.get_wall_normal()
+	elif player.is_on_ceiling():
+		normal = Vector2.DOWN 
+	assert(normal != Vector2.ZERO)
+	transitioned.emit(
+		"sliding", 
+		{
+			"normal": normal, 
+			"dash_direction": dash_direction,
+			"boost_multiplier": boost_multiplier,
+		}
+	)
 
 func physics_process(_delta: float) -> void:
 	var x_direction = Input.get_axis("left", "right")	
@@ -73,23 +94,10 @@ func physics_process(_delta: float) -> void:
 	# State transitions
 	var has_hit_surface = player.is_on_floor() or player.is_on_wall() or player.is_on_ceiling()
 	var can_attach = not $CanAttachTimer.is_stopped()
+	var can_max_boost = $CanAttachTimer.wait_time - $CanAttachTimer.time_left <= max_boost_window
 	var is_last_dash_diagonal = abs(last_dash_direction.x) > 0.0 and abs(last_dash_direction.y) > 0.0
 	if is_last_dash_diagonal and has_hit_surface and can_attach:
-		var normal = Vector2.ZERO
-		if player.is_on_floor():
-			normal = Vector2.UP 
-		elif player.is_on_wall():
-			normal = player.get_wall_normal()
-		elif player.is_on_ceiling():
-			normal = Vector2.DOWN 
-		assert(normal != Vector2.ZERO)
-		transitioned.emit(
-			"sliding", 
-			{
-				"normal": normal, 
-				"last_dash_direction": last_dash_direction
-			}
-		)
+		start_slide(last_dash_direction, can_max_boost)		
 	elif player.is_on_floor():
 		if x_direction != 0:
 			transitioned.emit("running", {})

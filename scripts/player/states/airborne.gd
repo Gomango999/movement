@@ -18,10 +18,12 @@ var is_jump_boosting := false
 @export var max_boost_window := 0.04
 @export var perfect_boost_multiplier := 1.2
 var last_dash_direction = Vector2.ZERO
+var hit_enemies: Array[Node2D] = []
 
 func enter(_previous_state: StateBase, data: Dictionary) -> void:
 	player.get_node("PlayerImage").texture = load("res://graphics/icon.svg")
 
+	hit_enemies.clear()
 	is_jump_boosting=false
 	if data.has("just_jumped_from_floor"):
 		is_jump_boosting = true
@@ -51,6 +53,7 @@ func start_slide(dash_direction: Vector2, boosted: bool) -> void:
 			"normal": normal, 
 			"dash_direction": dash_direction,
 			"boost_multiplier": boost_multiplier,
+			"hit_enemies": hit_enemies,
 		}
 	)
 
@@ -85,11 +88,22 @@ func physics_process(_delta: float) -> void:
 		last_dash_direction = dash_direction.normalized()
 		$CanAttachTimer.wait_time = can_attach_duration
 		$CanAttachTimer.start()
+		hit_enemies.clear()
 
 		is_jump_boosting = false
 		player.num_dashes -= 1
 
 	player.move_and_slide()
+
+	# Handle enemy collision during dash
+	if not $CanAttachTimer.is_stopped():
+		var hitbox = player.get_node("Hitbox")
+		for body in hitbox.get_overlapping_bodies():
+			if body.has_method("take_knockback") and not body in hit_enemies:
+				body.take_knockback(player)
+				hit_enemies.append(body)
+				var top_speed_percent = player.velocity.length() / dash_speed
+				player.get_node("Camera2D").apply_shake(8 * top_speed_percent)
 
 	# State transitions
 	var has_hit_surface = player.is_on_floor() or player.is_on_wall() or player.is_on_ceiling()

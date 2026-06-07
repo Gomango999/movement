@@ -19,7 +19,10 @@ func enter(_previous_state: StateBase, data: Dictionary) -> void:
 	assert(data.has("dash_direction"), "Sliding state requires 'dash_direction' in data")
 	assert(data.has("boost_multiplier"), "Sliding state requires 'boost_multiplier' in data")
 
-	hit_enemies.clear()
+	if data.has("hit_enemies"):
+		hit_enemies = data["hit_enemies"].duplicate()
+	else:
+		hit_enemies.clear()
 
 	# Get the direction to slide in
 	surface_normal = data["normal"].normalized() 
@@ -54,7 +57,7 @@ func physics_process(_delta: float) -> void:
 	var hitbox = player.get_node("Hitbox")
 	for body in hitbox.get_overlapping_bodies():
 		if body.has_method("take_knockback") and not body in hit_enemies:
-			body.take_knockback(player.velocity)
+			body.take_knockback(player)
 			hit_enemies.append(body)
 
 	var surface_disappeared = not player.test_move(player.global_transform, -surface_normal)

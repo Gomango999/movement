@@ -9,6 +9,10 @@ extends CharacterBody2D
 
 @export var teleport_distance := 160.0
 
+var default_texture := preload("res://graphics/red.png")
+var white_texture := preload("res://graphics/white.png")
+var _flash_tween: Tween
+
 func _physics_process(_delta: float) -> void:
 	print(velocity)
 	if not is_on_floor():
@@ -37,6 +41,17 @@ func teleport_in_front_of_player(player: CharacterBody2D) -> void:
 	else:
 		global_position = player.global_position + motion
 
+func flash_white(duration: float = 0.15) -> void:
+	if _flash_tween and _flash_tween.is_valid():
+		_flash_tween.kill()
+		
+	$EnemyImage.texture = white_texture
+	_flash_tween = create_tween()
+	_flash_tween.tween_callback(func():
+		if is_instance_valid(self) and $EnemyImage:
+			$EnemyImage.texture = default_texture
+	).set_delay(duration)
+
 func take_knockback(player: CharacterBody2D) -> void:
 	var player_velocity := player.velocity
 	
@@ -50,4 +65,5 @@ func take_knockback(player: CharacterBody2D) -> void:
 		
 	velocity.x = knockback_dir * (max(abs(player_velocity.x), max_knockback_horizontal_speed) + knockback_horizontal_add)
 
+	flash_white(0.15)
 	print("Got hit!", velocity)

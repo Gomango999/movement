@@ -62,6 +62,7 @@ dash={
 
 2d_physics/layer_1="Player"
 2d_physics/layer_2="Ground"
+2d_physics/layer_3="Enemies"
 
 [physics]
 

@@ -19,6 +19,13 @@ texture = ExtResource("2_fjrip")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1095141258]
 shape = SubResource("RectangleShape2D_g2els")
 
+[node name="Hitbox" type="Area2D" parent="." unique_id=1234567890]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1234567891]
+shape = SubResource("RectangleShape2D_g2els")
+
 [node name="StateMachine" type="Node" parent="." unique_id=1574017220]
 
 [node name="Idle" type="Node" parent="StateMachine" unique_id=1615580874]

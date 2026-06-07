@@ -12,11 +12,14 @@ extends StateBase
 var surface_normal: Vector2 # vector of the surface we are sliding on.
 var slide_vector: Vector2 # normalised vector representing the direction of the slide. 
 var boost_multiplier: float 
+var hit_enemies: Array[Node2D] = []
 
 func enter(_previous_state: StateBase, data: Dictionary) -> void:
 	assert(data.has("normal"), "Sliding state requires 'normal' in data")
 	assert(data.has("dash_direction"), "Sliding state requires 'dash_direction' in data")
 	assert(data.has("boost_multiplier"), "Sliding state requires 'boost_multiplier' in data")
+
+	hit_enemies.clear()
 
 	# Get the direction to slide in
 	surface_normal = data["normal"].normalized() 
@@ -47,6 +50,12 @@ func physics_process(_delta: float) -> void:
 
 	var top_speed_percent = player.velocity.length() / slide_speed
 	player.get_node("Camera2D").apply_shake(8 * top_speed_percent)
+
+	var hitbox = player.get_node("Hitbox")
+	for body in hitbox.get_overlapping_bodies():
+		if body.has_method("take_knockback") and not body in hit_enemies:
+			body.take_knockback(player.velocity)
+			hit_enemies.append(body)
 
 	var surface_disappeared = not player.test_move(player.global_transform, -surface_normal)
 	var is_on_wall = surface_normal.y == 0 # player.is_on_wall doesn't work here for some reason

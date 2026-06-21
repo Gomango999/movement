@@ -6,9 +6,14 @@
 [ext_resource type="Script" uid="uid://bueo7yhjxogue" path="res://scripts/player/states/running.gd" id="5_fjrip"]
 [ext_resource type="Script" uid="uid://bnawb8etg1764" path="res://scripts/player/states/sliding.gd" id="6_smehm"]
 [ext_resource type="Script" uid="uid://c8882etqgdt6y" path="res://scripts/player/states/airborne.gd" id="6_tuyoq"]
+[ext_resource type="Texture2D" uid="uid://red_png" path="res://graphics/red.png" id="tex_red"]
+[ext_resource type="Script" uid="uid://aerial_attack" path="res://scripts/player/states/aerial_attack.gd" id="script_aerial_attack"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g2els"]
 size = Vector2(128, 128)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
+size = Vector2(160, 160)
 
 [node name="Player" type="CharacterBody2D" unique_id=740921953]
 script = ExtResource("1_onrkg")
@@ -25,6 +30,20 @@ collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1234567891]
 shape = SubResource("RectangleShape2D_g2els")
+
+[node name="AttackHitbox" type="Area2D" parent="." unique_id=2345678901]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=2345678902]
+shape = SubResource("RectangleShape2D_attack")
+disabled = true
+
+[node name="AttackVisual" type="Sprite2D" parent="." unique_id=2345678903]
+visible = false
+modulate = Color(1, 1, 1, 0.5)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("tex_red")
 
 [node name="StateMachine" type="Node" parent="." unique_id=1574017220]
 
@@ -49,4 +68,11 @@ script = ExtResource("6_smehm")
 [node name="MaxSlideTimer" type="Timer" parent="StateMachine/Sliding" unique_id=453423785]
 one_shot = true
 
+[node name="AerialAttack" type="Node" parent="StateMachine" unique_id=5678901234]
+script = ExtResource("script_aerial_attack")
+
+[node name="AttackTimer" type="Timer" parent="StateMachine/AerialAttack" unique_id=5678901235]
+one_shot = true
+
 [connection signal="timeout" from="StateMachine/Sliding/MaxSlideTimer" to="StateMachine/Sliding" method="_on_max_slide_timer_timeout"]
+[connection signal="timeout" from="StateMachine/AerialAttack/AttackTimer" to="StateMachine/AerialAttack" method="_on_attack_timer_timeout"]

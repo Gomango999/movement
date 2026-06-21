@@ -46,7 +46,9 @@ func physics_process(_delta: float) -> void:
 	player.move_and_slide()
 
 	# State transitions
-	if Input.is_action_just_pressed("dash"):
+	if Input.is_action_just_pressed("attack"):
+		transitioned.emit("aerialattack", {"knockback_multiplier": 0.5})
+	elif Input.is_action_just_pressed("dash"):
 		# Player can still input a dash (slide) for a short period after landing
 		var dash_direction = Input.get_vector("left", "right", "up", "down")
 		var is_dash_diagonal_down = abs(dash_direction.x) > 0.0 and dash_direction.y > 0.0

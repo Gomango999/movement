@@ -36,7 +36,7 @@ movement/
     ├── debug_label.gd           # Overlays player speed/state on UI
     ├── level.gd                 # Handles basic level events (e.g. quit game)
     ├── enemies/
-    │   └── grounded_enemy.gd    # Grounded enemy script (stub)
+    │   └── grounded_enemy.gd    # Grounded enemy script with stun/bounce mechanics
     └── player/
         ├── camera_2d.gd         # Dynamic camera shake
         ├── player.gd            # Core Player script (CharacterBody2D)
@@ -46,7 +46,8 @@ movement/
             ├── idle.gd          # Idle state
             ├── running.gd       # Running state
             ├── airborne.gd      # Airborne physics (jumps, gravity, dashes)
-            └── sliding.gd       # Slide & momentum physics
+            ├── sliding.gd       # Slide & momentum physics
+            └── aerial_attack.gd # Burst attack & knockback logic
 ```
 
 ---
@@ -75,10 +76,17 @@ stateDiagram-v2
     Running --> Idle : No Input
     Running --> Airborne : Jump / Fall / No Floor
     Running --> Sliding : Diagonal-Down Dash (just landed)
+    Running --> AerialAttack : Attack
+    Idle --> AerialAttack : Attack
     
     Airborne --> Idle : Land on floor (no speed)
     Airborne --> Running : Land on floor (with speed)
     Airborne --> Sliding : Dash-Collides with Surface (Floor/Wall/Ceiling) inside CanAttachTimer window
+    Airborne --> AerialAttack : Attack
+    
+    AerialAttack --> Idle : Timer Expires (on floor, no speed)
+    AerialAttack --> Running : Timer Expires (on floor, with speed)
+    AerialAttack --> Airborne : Timer Expires (in air) / Dash
     
     Sliding --> Airborne : Jump / Surface disappears / Ceiling Slide Timeout
     Sliding --> Idle : Speed < threshold / Hit Wall (on Floor)
@@ -126,6 +134,13 @@ Abstract base state providing life-cycle methods:
 - **Camera Shake**: Shakes the screen relative to current slide speed percentage.
 - **Slide Jump**: Pressing `jump` during slide transitions to `Airborne` with a momentum boost: `slide_vector * slide_speed * slide_boost` (0.3x).
 
+#### 7. [AerialAttack](file:///c:/Dev/Godot/Projects/movement/scripts/player/states/aerial_attack.gd)
+- Handles the "J" key-bound burst attack.
+- Halts vertical velocity while retaining horizontal momentum for the duration of the attack (0.2s).
+- Enables an area-of-effect hitbox (`AttackHitbox`) and visuals (`AttackVisual`) to hit nearby enemies.
+- Applies a knockback multiplier to affected enemies.
+- Can be activated while airborne or grounded (if grounded, applies a significantly weaker knockback, 0.2x multiplier vs 0.8x default).
+
 ---
 
 ## 📈 Key Tuning Variables (Inspector Settings)
@@ -147,6 +162,16 @@ If adjusting physics or feel, modify these exports:
 | `StateMachine/Sliding` | `max_slide_duration` | `0.3` | Time in seconds before deceleration |
 | `StateMachine/Sliding` | `slide_drag` | `0.1` | Deceleration rate after max slide duration |
 | `StateMachine/Sliding` | `slide_boost` | `0.3` | Speed percentage added on slide-jump |
+
+---
+
+## 👾 Enemy Mechanics
+### Grounded Enemy (`scripts/enemies/grounded_enemy.gd`)
+The `grounded_enemy.gd` script implements a basic enemy with a state machine consisting of `NORMAL` and `STUNNED` states.
+- **Knockback and Stun**: When hit by the player's attack, the enemy takes knockback based on the player's horizontal velocity and enters the `STUNNED` state, turning white briefly.
+- **Bouncing**: While `STUNNED`, the enemy will bounce off walls by reversing its horizontal velocity.
+- **Teleportation Fix**: To prevent the player from passing through or missing the enemy when attacking at high speeds, the enemy momentarily teleports in front of the player before knockback is applied.
+- **Recovery**: The enemy returns to the `NORMAL` state once its horizontal velocity drops below the `stun_speed_threshold`.
 
 ---
 

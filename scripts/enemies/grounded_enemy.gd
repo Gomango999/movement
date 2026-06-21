@@ -64,12 +64,12 @@ func flash_white(duration: float = 0.15) -> void:
 			$EnemyImage.texture = default_texture
 	).set_delay(duration)
 
-func take_knockback(player: CharacterBody2D) -> void:
+func take_knockback(player: CharacterBody2D, multiplier: float = 1.0) -> void:
 	var player_velocity := player.velocity
 	
 	teleport_in_front_of_player(player)
 
-	velocity.y = - knockback_vertical_speed
+	velocity.y = - knockback_vertical_speed * multiplier
 	
 	var knockback_dir := signf(player_velocity.x)
 	if knockback_dir == 0.0:
@@ -80,7 +80,7 @@ func take_knockback(player: CharacterBody2D) -> void:
 		if signf(wall_normal.x) == -knockback_dir:
 			knockback_dir *= -1.0
 		
-	velocity.x = knockback_dir * (max(abs(player_velocity.x), max_knockback_horizontal_speed) + knockback_horizontal_add)
+	velocity.x = knockback_dir * (max(abs(player_velocity.x), max_knockback_horizontal_speed) + knockback_horizontal_add) * multiplier
 	current_state = State.STUNNED
 
 	flash_white(0.15)

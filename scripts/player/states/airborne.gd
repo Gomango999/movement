@@ -16,7 +16,7 @@ var is_jump_boosting := false
 @export var dash_speed := 3200
 @export var can_attach_duration := 0.12
 @export var max_boost_window := 0.04
-@export var perfect_boost_multiplier := 1.2
+@export var perfect_boost_multiplier := 1.5
 var last_dash_direction = Vector2.ZERO
 var hit_enemies: Array[Node2D] = []
 
@@ -92,6 +92,10 @@ func physics_process(_delta: float) -> void:
 
 		is_jump_boosting = false
 		player.num_dashes -= 1
+
+	# Handle attack
+	if Input.is_action_just_pressed("attack"):
+		transitioned.emit("aerialattack", {})
 
 	player.move_and_slide()
 

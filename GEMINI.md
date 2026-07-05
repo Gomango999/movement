@@ -175,23 +175,6 @@ The `grounded_enemy.gd` script implements a basic enemy with a state machine con
 
 ---
 
-## 🎯 Development Roadmap (Next Tasks)
-As detailed in [notes/todo.md](file:///c:/Dev/Godot/Projects/movement/notes/todo.md), upcoming features are:
-1. **Dashing/Sliding into Grounded Enemies**:
-   - Create an enemy scene and assign `scripts/enemies/grounded_enemy.gd`.
-   - Implement slide collision detection with the enemy.
-   - Knock back the enemy (based on player velocity) along the path of a jump.
-   - Prevent player from attacking again for the duration of the slide (requires slide attack lockout boolean).
-2. **Airborne Enemies**:
-   - Add airborne enemies.
-   - Dashing/attacking through them resets player's dash count.
-3. **Melee Attack / Parry**:
-   - Implement a lightweight aerial melee attack.
-   - Does not alter momentum but damages enemies.
-   - Potential foundation for a parry mechanic.
-
----
-
 ## 🤖 AI Guidelines for modifying this repository
 When working on scripts or scenes, adhere to these rules:
 1. **State Machine Integrity**: Do not bypass the State Machine. Always use `transitioned.emit(state_name, data)` from within a state to switch active states.

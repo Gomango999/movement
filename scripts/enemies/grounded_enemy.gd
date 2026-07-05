@@ -8,7 +8,7 @@ var was_hit_by_downward_dash: bool = false
 var pending_downward_bounce_y: float = 0.0
 @export var stun_speed_threshold: float = 500.0
 @export var wall_bounce_up_speed: float = 4000.0
-@export var wall_bounce_away_speed: float = 400.0
+@export var wall_bounce_away_speed: float = 150.0
 
 @export var gravity := 120.0
 @export var ground_friction := 0.15
@@ -16,7 +16,7 @@ var pending_downward_bounce_y: float = 0.0
 @export_group("Directional Knockback")
 @export var knockback_up_velocity_y := -4000.0
 
-@export var knockback_down_grounded_velocity_y := -2000.0
+@export var knockback_down_grounded_velocity_y := -1000.0
 @export var knockback_down_airborne_velocity_y := 2000.0
 
 @export var knockback_diagonal_up_velocity_x_mult := 0.95
@@ -100,13 +100,12 @@ func _calculate_knockback_velocity(player_velocity: Vector2, multiplier: float) 
 		# Apply airborne downward knockback now
 		result_vel.y = knockback_down_airborne_velocity_y * multiplier
 	elif impact_dir == Vector2.UP:
-		# Prevent upward dash while grounded
+		# Apply upward knockback; reduced when enemy is on the floor
 		if not is_on_floor():
 			result_vel.y = knockback_up_velocity_y * multiplier
 		else:
-			# Treat as normal horizontal knockback
-			result_vel.x = base_x_dir * (max(abs(player_velocity.x), knockback_horizontal_velocity_x_max) + knockback_horizontal_velocity_x_add) * multiplier
-			result_vel.y = knockback_horizontal_velocity_y * multiplier
+			# Reduced upward knockback (20% of normal) when grounded
+			result_vel.y = knockback_up_velocity_y * multiplier * 0.2
 	elif impact_dir.y < 0 and impact_dir.x != 0:
 		# Diagonal upward dash – also blocked when grounded
 		if not is_on_floor():
@@ -128,9 +127,7 @@ func _calculate_knockback_velocity(player_velocity: Vector2, multiplier: float) 
 
 func take_knockback(player: CharacterBody2D, multiplier: float = 1.0) -> void:
 	teleport_in_front_of_player(player)
-
 	velocity = _calculate_knockback_velocity(player.velocity, multiplier)
 	current_state = State.STUNNED
-
 	flash_white(0.15)
 	print("Got hit! STUNNED. Velocity: ", velocity)

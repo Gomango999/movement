@@ -3,6 +3,7 @@ class_name StateGrounded
 
 @onready var player = get_owner()
 @onready var jump_speed = get_parent().get_node("Airborne").jump_speed
+@onready var dash_speed = get_parent().get_node("Airborne").dash_speed
 
 @export var max_ground_speed := 2000 # In pixels per second
 # Drag describes the percentage we deaccelerate to max speed per frame, when above the max speed.
@@ -55,7 +56,12 @@ func physics_process(_delta: float) -> void:
 
 		var can_attach = not can_attach_timer.is_stopped()
 		if is_dash_diagonal_down and can_attach:
-			$"../Airborne".start_slide(dash_direction, true)		
+			$"../Airborne".start_slide(dash_direction, true)
+		else:
+			# Ground dash: apply dash velocity directly
+			if dash_direction != Vector2.ZERO and player.num_dashes > 0:
+				player.velocity = dash_direction.normalized() * dash_speed
+				player.num_dashes -= 1	
 	elif Input.is_action_just_pressed("jump") and player.is_on_floor():
 		transitioned.emit("airborne", {"just_jumped_from_floor": true})
 	elif not player.is_on_floor():
